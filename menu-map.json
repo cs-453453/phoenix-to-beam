@@ -1,0 +1,54 @@
+{
+  "@be/main-menu#main-menu": {
+    "introduction": "introduction.png",
+    "thingsToDo": "things-to-do.png",
+    "fun": "fun-stuff.png",
+    "clock": "clock.png",
+    "personalReport": "personal-report.png",
+    "radio": "radio.png",
+    "recipe": "pizza.png",
+    "gallery": "gallery.png",
+    "photobooth": "photobooth.png",
+    "exercise": "exercise.png",
+    "tutorial": "tips.png",
+    "settings": "settings.png"
+  },
+  "@be/main-menu#fun-stuff": {
+    "circuitSaver": "circuit-saver.png",
+    "wordOfTheDay": "word-of-the-day.png",
+    "joke": "joke.png",
+    "dance": "dance.png",
+    "surprise": "surprise.png"
+  },
+  "@be/main-menu#personal-report": {
+    "fullReport": "full-report.png",
+    "weather": "weather.png",
+    "calendar": "calendar.png",
+    "commute": "commute.png",
+    "news": "news.png"
+  },
+  "@be/clock#clockMenu": {
+    "time": "time.png",
+    "date": "date.png",
+    "timer": "timer.png",
+    "alarm": "alarm.png"
+  },
+  "@be/create#createMenu": {},
+  "@be/exercise#exercise-menu": {
+    "sunSalutation": "SunSalutation.png",
+    "basicWarrior": "BasicWarrior.png"
+  },
+  "@be/settings#settingsMenu": {
+    "volume": "volume.png",
+    "privacy": "lock.png",
+    "wifi": "wifi.png",
+    "bluetooth": "bluetooth.png",
+    "battery": "battery.png",
+    "about": "about.png",
+    "storage": "storage.png",
+    "updates": "updates.png",
+    "moreSettings": "more.png",
+    "shutdown": "shutdown.png",
+    "wipe": "wipe.png"
+  }
+}

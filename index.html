@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Convert Phoenix skills and themes to BEam ZIPs directly in your browser.">
+  <meta name="theme-color" content="#111610">
+  <title>Phoenix to BEam</title>
+  <link rel="stylesheet" href="app.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="frame site-header">
+    <a href="./" class="brand">Phoenix<span> / </span>BEam</a>
+    <nav aria-label="Project">
+      <a href="phoenix-to-beam-cli.zip" download>CLI download</a>
+      <a href="https://github.com/cs-453453/phoenix-to-beam">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+  <main class="frame">
+    <section class="hero" aria-labelledby="title">
+      <div class="intro">
+        <h1 id="title">Phoenix to <span>BEam</span></h1>
+        <p>Turn a Phoenix theme or skill export into a ZIP you can install through BEacon.</p>
+      </div>
+      <div class="robot" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+    </section>
+    <section class="workspace" aria-labelledby="convert-title">
+      <form id="converter">
+        <h2 id="convert-title">Convert a package</h2>
+        <div class="drop" id="drop">
+          <input id="source" type="file" aria-describedby="file-hint" accept=".phtheme,.zip,.tar,.tgz,.gz">
+          <label for="source">
+            <span class="plus" aria-hidden="true">+</span>
+            <strong id="file-name">Choose a Phoenix export</strong>
+            <span id="file-hint">Drop a file here or browse. Up to 32 MB.</span>
+          </label>
+        </div>
+        <details id="options">
+          <summary>Conversion options</summary>
+          <div class="option-grid">
+            <label>Display name <input id="name" type="text" maxlength="120" placeholder="Use package name"></label>
+            <label>Skill package name <input id="package-name" type="text" placeholder="@be/example"></label>
+            <label>Skill JavaScript entry <input id="entry" type="text" placeholder="Use package entry"></label>
+            <label>Skill launch phrases <input id="phrases" type="text" placeholder="Separate phrases with commas"></label>
+            <label>Skill icon <input id="icon" type="file" accept=".png,image/png"></label>
+            <label>Theme menu map <input id="map" type="file" accept=".json,application/json"></label>
+            <label>Theme icon size (%) <input id="icon-size" type="number" min="0.01" max="1000" step="any" placeholder="Use theme default"></label>
+            <label class="checkbox"><input id="strict" type="checkbox"> Stop on warnings</label>
+          </div>
+        </details>
+        <div class="form-footer">
+          <button class="primary" id="convert" type="submit" disabled>Convert to BEam</button>
+          <span>Files stay in this browser.</span>
+        </div>
+        <p id="status" role="status" aria-live="polite" hidden></p>
+      </form>
+      <section id="result" class="result" aria-labelledby="result-title" hidden>
+        <div>
+          <p class="muted" id="result-kind"></p>
+          <h2 id="result-title"></h2>
+        </div>
+        <a class="primary" id="download" download>Download ZIP <span aria-hidden="true">↓</span></a>
+        <details id="warnings" hidden>
+          <summary id="warning-summary"></summary>
+          <ul id="warning-list"></ul>
+        </details>
+      </section>
+    </section>
+    <section class="help" aria-label="Installation and compatibility">
+      <div><h2>Install in BEacon</h2><p>Open <strong>Store → ⋯ → Upload ZIP</strong>. Apply a theme from the Store or open a skill from Jibo’s main menu.</p></div>
+      <div><h2>What converts</h2><p>Phoenix menu themes and compatible JavaScript skills. Phoenix-only services or managed storage may need a manual port.</p></div>
+    </section>
+  </main>
+</body>
+</html>
