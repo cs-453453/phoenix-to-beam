@@ -1,6 +1,6 @@
 # Phoenix to BEam
 
-A local command-line converter for Phoenix exports. It recognizes Phoenix menu themes by their binary header, even if the export is named `.zip` or `.tar.gz`. It also recognizes ZIP and tar archives that contain a Phoenix `app.json` and a JavaScript skill package.
+A converter for Phoenix exports. It recognizes Phoenix menu themes by their binary header, even if the export is named `.zip` or `.tar.gz`. It also recognizes ZIP and tar skill exports with a Phoenix `app.json` at the root or inside an enclosing folder. A source `package.json` is optional.
 
 ## Use it online
 

@@ -140,17 +140,21 @@ def read_archive(data):
                     raise ConversionError(f"Sparse archive entry: {item.name}")
                 add(name, item.size, None if item.isdir() else lambda: archive.extractfile(item).read())
 
-    if "app.json" not in files and "package.json" not in files:
-        roots = {name.split("/", 1)[0] for name in files}
-        if len(roots) == 1 and all("/" in name for name in files):
-            files = {name.split("/", 1)[1]: value for name, value in files.items()}
-    if "app.json" not in files or "package.json" not in files:
-        raise ConversionError("Skill archive needs app.json and package.json in its package root")
     entry_names = {name.casefold() for name in files}
     for name in files:
         if any(parent.as_posix().casefold() in entry_names for parent in PurePosixPath(name).parents):
             raise ConversionError(f"Archive contains a file used as a directory: {name}")
-    return files
+
+    if "app.json" in files:
+        return files
+    manifests = [name for name in files if name.endswith("/app.json")
+                 and "node_modules" not in name.split("/")]
+    if not manifests:
+        raise ConversionError("No Phoenix skill manifest (app.json) found in the archive")
+    if len(manifests) != 1:
+        raise ConversionError("The archive contains multiple Phoenix skill manifests. Choose an export for one skill.")
+    prefix = manifests[0].removesuffix("app.json")
+    return {name[len(prefix):]: raw for name, raw in files.items() if name.startswith(prefix)}
 
 
 def read_png(data, label):
@@ -369,16 +373,16 @@ def launch_phrases(values, warnings):
     return accepted
 
 
-def skill_permissions(app):
+def skill_permissions(app, blockers):
     required = app.get("permissions", [])
     optional = app.get("optionalPermissions", [])
     if any(not isinstance(values, list) or any(not isinstance(v, str) for v in values) for values in (required, optional)):
         raise ConversionError("Invalid Phoenix permissions metadata")
     unmapped = sorted(set(required).difference(FACE_ONLY, PERMISSION_MAP))
     if unmapped:
-        raise ConversionError("Manual port required for Phoenix permissions: " + ", ".join(unmapped))
+        blockers.append("Phoenix permissions (" + ", ".join(unmapped) + ")")
     if set(optional) - FACE_ONLY:
-        raise ConversionError("Manual port required for Phoenix optional access; BEam does not grant it dynamically")
+        blockers.append("Phoenix optional access that BEam cannot grant dynamically")
     return sorted({PERMISSION_MAP[value] for value in required if value in PERMISSION_MAP})
 
 
@@ -405,7 +409,8 @@ def selected_main(files, app, package, override, warnings):
     source = files[main].decode()
     exported = re.search(r"\b(?:module\.exports\s*=|(?:module\.)?exports\.Skill\s*=)", source)
     if "BeSkill" not in source or not exported:
-        raise ConversionError("Manual port required: the JavaScript entry must export a CommonJS BeSkill class")
+        raise ConversionError(f"Manual port required: {main} must export a CommonJS BeSkill class. "
+                              "If this export includes a compatible class in another file, select it as the skill entry.")
     return declared, main, tic
 
 
@@ -488,14 +493,25 @@ def skill_icon(files, app, opts, name, tic, warnings):
 def skill_converted(data, opts, warnings):
     files = read_archive(data)
     app = json_object(files["app.json"], "app.json")
-    original = json_object(files["package.json"], "package.json")
+    original = (json_object(files["package.json"], "package.json") if "package.json" in files
+                else {"main": app.get("entry", "entry.js")})
+    blockers = []
     if any(app.get(key) for key in ("storageKeys", "files", "directories")):
-        raise ConversionError("Manual port required for Phoenix-managed storage, file mappings or cache directories")
-    permissions = skill_permissions(app)
+        blockers.append("Phoenix-managed storage, file mappings or cache directories")
+    permissions = skill_permissions(app, blockers)
+    if blockers:
+        raise ConversionError("Manual port required for " + " and ".join(blockers))
     declared, main, tic = selected_main(files, app, original, opts.entry, warnings)
+    aliases = app.get("launchNames", [])
+    if not isinstance(aliases, list) or any(not isinstance(alias, str) for alias in aliases):
+        raise ConversionError("Invalid Phoenix launchNames metadata")
+    display_alias = next((alias.strip() for alias in aliases if alias.strip()), "")
     original_name = original.get("name")
-    if not isinstance(original_name, str) or not original_name.strip():
-        raise ConversionError("Missing source skill package name")
+    if original_name is None:
+        source_name = app.get("name") or display_alias or app.get("appId") or ""
+        original_name = re.sub(r"[^a-z0-9]+", "-", require_name(source_name).lower()).strip("-")
+    elif not isinstance(original_name, str) or not original_name.strip():
+        raise ConversionError("Invalid source skill package name")
     suffix = original_name.split("/")[-1]
     package_name = opts.package_name or ("@be/phoenix-" + suffix.removeprefix("phoenix-"))
     if not SKILL_NAME.fullmatch(package_name) or package_name == "@be/be":
@@ -514,9 +530,6 @@ def skill_converted(data, opts, warnings):
     inspect_dependencies(output)
     if any(re.fullmatch(r"[^/]+/package\.json", name) for name in output):
         raise ConversionError("BEacon would see a second skill entry point in an immediate subdirectory")
-    aliases = app.get("launchNames", [])
-    if not isinstance(aliases, list):
-        raise ConversionError("Invalid Phoenix launchNames metadata")
     phrases = launch_phrases(aliases + opts.phrase, warnings)
     manifest = dict(name=name, version=version, supported="3.2.0", type="skill", themes=False)
     if permissions:

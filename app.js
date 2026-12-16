@@ -84,7 +84,9 @@ function showResult(metadata, zip) {
 }
 
 function newWorker() {
-  const instance = new Worker(new URL("worker.js", import.meta.url));
+  const workerURL = new URL("worker.js", import.meta.url);
+  workerURL.search = new URL(import.meta.url).search;
+  const instance = new Worker(workerURL);
   instance.onmessage = ({ data }) => {
     if (data.type === "working") {
       setStatus("Converting locally…");

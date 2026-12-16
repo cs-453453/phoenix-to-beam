@@ -10,7 +10,9 @@ async function startRuntime() {
     (async () => {
       runtime.FS.mkdirTree("/converter");
       await Promise.all(sources.map(async name => {
-        const response = await fetch(new URL(name, self.location.href));
+        const sourceURL = new URL(name, self.location.href);
+        sourceURL.search = self.location.search;
+        const response = await fetch(sourceURL);
         if (!response.ok) throw new Error("Could not load " + name + ".");
         runtime.FS.writeFile("/converter/" + name, new Uint8Array(await response.arrayBuffer()));
       }));
